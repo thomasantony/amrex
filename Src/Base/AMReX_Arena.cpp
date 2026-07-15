@@ -66,7 +66,8 @@ bool
 Arena::isDeviceAccessible () const
 {
 #ifdef AMREX_USE_GPU
-    return ! arena_info.use_cpu_memory;
+    return !arena_info.use_cpu_memory &&
+        (!arena_info.device_use_hostalloc || Gpu::Device::canAccessPinnedHostMemory());
 #else
     return false;
 #endif
@@ -552,7 +553,7 @@ Arena::Initialize (bool minimal)
             the_comms_arena->registerForProfiling("Comms Memory");
         }
     } else {
-        the_comms_arena = the_pinned_arena;
+        the_comms_arena = The_Host_Device_Arena();
     }
 #else
     the_comms_arena = The_BArena();
@@ -864,6 +865,17 @@ The_Pinned_Arena ()
     } else {
         return The_Null_Arena();
     }
+}
+
+Arena*
+The_Host_Device_Arena ()
+{
+#ifdef AMREX_USE_GPU
+    if (!Gpu::Device::canAccessPinnedHostMemory()) {
+        return The_Managed_Arena();
+    }
+#endif
+    return The_Pinned_Arena();
 }
 
 Arena*

@@ -3,7 +3,7 @@
 
 void work ()
 {
-    amrex::Gpu::PinnedVector<amrex::Long> pv;
+    amrex::Gpu::HostDeviceVector<amrex::Long> pv;
     pv.resize(5,0);
     auto* p = pv.data();
     amrex::ParallelFor(1, [=] AMREX_GPU_DEVICE (int)

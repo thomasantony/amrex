@@ -270,7 +270,7 @@ TracerParticleContainer::Timestamp (const std::string&      basename,
                 const auto& pmap = GetParticles(lev);
                 for (const auto& kv : pmap) {
                   using PinnedTile = amrex::ParticleTile<Particle<AMREX_SPACEDIM, 0>, 0, 0,
-                                                         amrex::PinnedArenaAllocator>;
+                                                         amrex::HostDeviceArenaAllocator>;
                   PinnedTile pinned_tile;
                   pinned_tile.define(NumRuntimeRealComps(), NumRuntimeIntComps());
                   pinned_tile.resize(kv.second.numParticles());

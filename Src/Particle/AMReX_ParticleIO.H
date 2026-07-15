@@ -1118,7 +1118,7 @@ ParticleContainer_impl<ParticleType, NArrayReal, NArrayInt, Allocator, CellAssig
                     ParticleTile<ParticleType, NArrayReal, NArrayInt,
                                  amrex::PolymorphicArenaAllocator> pinned_ptile;
                     pinned_ptile.define(NumRuntimeRealComps(), NumRuntimeIntComps(),
-                                        nullptr, nullptr, The_Pinned_Arena());
+                                        nullptr, nullptr, The_Host_Device_Arena());
                     pinned_ptile.resize(kv.second.numParticles());
                     amrex::copyParticles(pinned_ptile, kv.second);
                     const auto& host_aos = pinned_ptile.GetArrayOfStructs();

@@ -127,10 +127,7 @@ public:
 #endif
 
     static int deviceId () noexcept;
-    /**
-     * True if CUDA can map a pinned host allocation into the active GPU's
-     * address space.
-     */
+    /** True if the active GPU can access mapped pinned host allocations. */
     static bool canAccessPinnedHostMemory () noexcept;
     static int numDevicesUsed () noexcept; // Total number of device used
     static int numDevicePartners () noexcept; // Number of partners sharing my device

@@ -105,6 +105,7 @@ int main (int argc, char* argv[])
         test_container<Gpu::HostVector   >();
         test_container<Gpu::ManagedVector>();
         test_container<Gpu::PinnedVector> ();
+        test_container<Gpu::HostDeviceVector>();
         test_container<Gpu::AsyncVector>  ();
 
         async_test();

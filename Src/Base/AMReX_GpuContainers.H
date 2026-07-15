@@ -49,6 +49,16 @@ namespace amrex::Gpu {
 
     /**
      * \ingroup amrex_linear_containers
+     * \brief A host-accessible PODVector that GPU kernels can access.
+     *
+     * Uses pinned memory when mapped host memory is supported and managed
+     * memory otherwise.
+     */
+    template <class T>
+    using HostDeviceVector = PODVector<T, HostDeviceArenaAllocator<T> >;
+
+    /**
+     * \ingroup amrex_linear_containers
      * \brief A PODVector that uses the async memory arena.
      *        Maybe useful for temporary vectors inside MFIters
      *        that are accessed on the device.
@@ -94,6 +104,9 @@ namespace amrex::Gpu {
 
     template <class T>
     using PinnedVector = PODVector<T>;
+
+    template <class T>
+    using HostDeviceVector = PODVector<T>;
 
     template <class T>
     using AsyncVector = PODVector<T>;

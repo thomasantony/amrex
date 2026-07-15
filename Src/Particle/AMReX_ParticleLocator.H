@@ -165,31 +165,6 @@ public:
             return;
         }
 
-        if (!Gpu::Device::canAccessPinnedHostMemory()) {
-            m_bins_lo = m_host_boxes[0].smallEnd();
-            m_bins_hi = m_host_boxes[0].bigEnd();
-            m_bin_size = m_host_boxes[0].length();
-            for (int i = 1; i < num_boxes; ++i) {
-                Box const& box = m_host_boxes[i];
-                m_bins_lo.min(box.smallEnd());
-                m_bins_hi.max(box.bigEnd());
-                m_bin_size.max(box.length());
-            }
-
-            m_num_bins = (m_bins_hi - m_bins_lo + m_bin_size) / m_bin_size;
-            Box bins_box(IntVect::TheZeroVector(),
-                         m_num_bins-IntVect::TheUnitVector());
-            IntVect bin_size = m_bin_size;
-            IntVect bins_lo = m_bins_lo;
-            auto *const boxes_ptr = m_device_boxes.dataPtr();
-            m_bins.build(num_boxes, boxes_ptr, bins_box,
-                         [=] AMREX_GPU_DEVICE (Box const& box) noexcept -> IntVect
-                         {
-                             return (box.smallEnd() - bins_lo) / bin_size;
-                         });
-            return;
-        }
-
         // compute the lo, hi and the max box size in each direction
         ReduceOps<AMREX_D_DECL(ReduceOpMin, ReduceOpMin, ReduceOpMin),
                   AMREX_D_DECL(ReduceOpMax, ReduceOpMax, ReduceOpMax),

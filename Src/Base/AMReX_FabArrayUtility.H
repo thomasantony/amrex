@@ -1057,7 +1057,7 @@ printCell (FabArray<FAB> const& mf, const IntVect& cell, int comp = -1,
         if (bx.contains(cell)) {
             int n = (comp >= 0) ? 1 : mf.nComp();
             auto const& fab = mf.const_array(mfi);
-            Gpu::PinnedVector<typename FAB::value_type> pv(n);
+            Gpu::HostDeviceVector<typename FAB::value_type> pv(n);
             auto* dp = pv.data();
             auto f = [=] AMREX_GPU_HOST_DEVICE ()
                 {

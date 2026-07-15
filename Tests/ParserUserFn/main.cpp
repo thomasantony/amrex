@@ -59,7 +59,7 @@ int main (int argc, char* argv[])
 
         auto const exe = parser.compile<2>();
 
-        Gpu::PinnedVector<double> result(1);
+        Gpu::HostDeviceVector<double> result(1);
         auto* pr = result.data();
         amrex::ParallelFor(1, [=] AMREX_GPU_DEVICE (int)
         {
@@ -88,7 +88,7 @@ int main (int argc, char* argv[])
 
         AMREX_ALWAYS_ASSERT(exe(x,y) == expected); // run on host
 
-        Gpu::PinnedVector<double> result(1);
+        Gpu::HostDeviceVector<double> result(1);
         auto* pr = result.data();
         amrex::ParallelFor(1, [=] AMREX_GPU_DEVICE (int) // run one device
         {

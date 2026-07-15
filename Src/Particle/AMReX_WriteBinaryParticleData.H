@@ -924,7 +924,7 @@ void WriteBinaryParticleDataAsync (PC const& pc,
         }
     }
 
-    // make tmp particle tiles in pinned memory to write
+    // Make temporary host-accessible particle tiles that GPU kernels can fill.
     using PinnedPTile = std::conditional_t<
         PC::is_rtsoa_pc,
         typename PC::ParticleTileType,
@@ -949,7 +949,7 @@ void WriteBinaryParticleDataAsync (PC const& pc,
                 const auto runtime_int_comps = ptile.NumRuntimeIntComps();
 
                 new_ptile.define(runtime_real_comps, runtime_int_comps,
-                    nullptr, nullptr, The_Pinned_Arena());
+                    nullptr, nullptr, The_Host_Device_Arena());
 
                 new_ptile.resize(np);
 

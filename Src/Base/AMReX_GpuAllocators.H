@@ -86,6 +86,12 @@ namespace amrex {
         }
     };
 
+    struct HostDeviceArenaWrapper {
+        [[nodiscard]] static Arena* arena () noexcept {
+            return The_Host_Device_Arena();
+        }
+    };
+
     struct ManagedArenaWrapper {
         [[nodiscard]] static Arena* arena () noexcept {
             return The_Managed_Arena();
@@ -132,6 +138,13 @@ namespace amrex {
     template<typename T>
     class PinnedArenaAllocator
         : public ArenaAllocatorBase<T,PinnedArenaWrapper>
+    {
+    };
+
+    /// \ingroup amrex_memory
+    template<typename T>
+    class HostDeviceArenaAllocator
+        : public ArenaAllocatorBase<T,HostDeviceArenaWrapper>
     {
     };
 
@@ -195,6 +208,9 @@ namespace amrex {
 
     template <typename T>
     struct RunOnGpu<ManagedArenaAllocator<T> > : std::true_type {};
+
+    template <typename T>
+    struct RunOnGpu<HostDeviceArenaAllocator<T> > : std::true_type {};
 
     template <typename T>
     struct RunOnGpu<AsyncArenaAllocator<T> > : std::true_type {};

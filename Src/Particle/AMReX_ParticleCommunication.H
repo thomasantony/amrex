@@ -603,9 +603,10 @@ void packBuffer (const PC& pc, const ParticleCopyOp& op, const ParticleCopyPlan&
         total_buffer_size = plan.m_snd_offsets.back();
     }
 
-    if (! snd_buffer.arena()->hasFreeDeviceMemory(total_buffer_size)) {
+    if ((Gpu::inLaunchRegion() && !snd_buffer.arena()->isDeviceAccessible()) ||
+        !snd_buffer.arena()->hasFreeDeviceMemory(total_buffer_size)) {
         snd_buffer.clear();
-        snd_buffer.setArena(The_Pinned_Arena());
+        snd_buffer.setArena(The_Host_Device_Arena());
     }
     snd_buffer.resize(total_buffer_size);
 

@@ -69,6 +69,11 @@ Arena* The_Managed_Arena ();
 //! Return a pointer to `The_Pinned_Arena`, the pinned memory arena.
 Arena* The_Pinned_Arena ();
 //! \ingroup amrex_memory
+//! Return a host-accessible arena that is also accessible from GPU kernels.
+//! This is the pinned arena when mapped host memory is supported and the
+//! managed arena otherwise.
+Arena* The_Host_Device_Arena ();
+//! \ingroup amrex_memory
 //! Return a pointer to `The_Comms_Arena`, the memory arena used by
 //! communication buffers.
 Arena* The_Comms_Arena ();

@@ -442,7 +442,7 @@ public:
     template <typename... Ps>
     explicit ReduceData (ReduceOps<Ps...>& reduce_op)
         : m_max_blocks(Gpu::Device::maxBlocksPerLaunch()),
-          m_host_tuple((Type*)(The_Pinned_Arena()->alloc(sizeof(Type)))),
+          m_host_tuple((Type*)(The_Host_Device_Arena()->alloc(sizeof(Type)))),
           m_device_tuple((Type*)(The_Arena()->alloc((AMREX_GPU_MAX_STREAMS)
                                                     * m_max_blocks * sizeof(Type)))),
           m_fn_value([&reduce_op,this] () -> Type { return this->value(reduce_op); })
@@ -461,7 +461,7 @@ public:
         AMREX_ALWAYS_ASSERT_WITH_MESSAGE(
             !m_used_external_stream || m_value_called,
             "ReduceData used on an external GPU stream must call value() before destruction.");
-        The_Pinned_Arena()->free(m_host_tuple);
+        The_Host_Device_Arena()->free(m_host_tuple);
         The_Arena()->free(m_device_tuple);
     }
 
@@ -491,9 +491,6 @@ public:
     }
 
     Type* hostPtr () { return m_host_tuple; }
-    bool useDeviceResult () const noexcept {
-        return !Gpu::Device::canAccessPinnedHostMemory();
-    }
 
     GpuArray<int,AMREX_GPU_MAX_STREAMS>& nBlocks () { return m_nblocks; }
     int& nBlocks (gpuStream_t const& s) { return m_nblocks[streamIndexChecked(s)]; }
@@ -905,12 +902,7 @@ public:
             Gpu::dtoh_memcpy_async(hp, dtmp.data(), sizeof(ReduceTuple));
 #endif
 #else
-            Gpu::DeviceVector<ReduceTuple> dtmp;
             auto presult = hp;
-            if (reduce_data.useDeviceResult()) {
-                dtmp.resize(1);
-                presult = dtmp.data();
-            }
             amrex::launch<AMREX_GPU_MAX_THREADS>(1, 0, stream,
             [=] AMREX_GPU_DEVICE () noexcept
             {
@@ -927,9 +919,6 @@ public:
                 Reduce::detail::for_each_parallel<0, ReduceTuple, Ps...>(dst, r);
                 if (threadIdx.x == 0) { *presult = dst; }
             });
-            if (reduce_data.useDeviceResult()) {
-                Gpu::dtoh_memcpy_async(hp, presult, sizeof(ReduceTuple));
-            }
 #endif
             Gpu::streamSynchronize();
         }

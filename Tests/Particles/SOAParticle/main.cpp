@@ -116,7 +116,7 @@ void addParticles ()
 
     // create a host-side particle buffer
     auto tmp = pc.template make_alike<amrex::PolymorphicArenaAllocator>();
-    tmp.SetArena(The_Pinned_Arena());
+    tmp.SetArena(The_Host_Device_Arena());
     tmp.copyParticles(pc, true);
 
     for (MyParIter pti(tmp, lev); pti.isValid(); ++pti) {

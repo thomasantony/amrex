@@ -51,8 +51,8 @@ int main(int argc, char* argv[])
         S s{};
         P p{};
 
-        amrex::Gpu::HostVector<double> ones(2);
-        amrex::Gpu::HostVector<double> zeroes(3);
+        amrex::Gpu::HostDeviceVector<double> ones(2);
+        amrex::Gpu::HostDeviceVector<double> zeroes(3);
         auto* p1 = ones.data();
         auto* p0 = zeroes.data();
 
