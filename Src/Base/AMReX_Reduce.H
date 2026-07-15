@@ -491,6 +491,9 @@ public:
     }
 
     Type* hostPtr () { return m_host_tuple; }
+    bool useDeviceResult () const noexcept {
+        return !Gpu::Device::canAccessPinnedHostMemory();
+    }
 
     GpuArray<int,AMREX_GPU_MAX_STREAMS>& nBlocks () { return m_nblocks; }
     int& nBlocks (gpuStream_t const& s) { return m_nblocks[streamIndexChecked(s)]; }
@@ -902,6 +905,12 @@ public:
             Gpu::dtoh_memcpy_async(hp, dtmp.data(), sizeof(ReduceTuple));
 #endif
 #else
+            Gpu::DeviceVector<ReduceTuple> dtmp;
+            auto presult = hp;
+            if (reduce_data.useDeviceResult()) {
+                dtmp.resize(1);
+                presult = dtmp.data();
+            }
             amrex::launch<AMREX_GPU_MAX_THREADS>(1, 0, stream,
             [=] AMREX_GPU_DEVICE () noexcept
             {
@@ -916,8 +925,11 @@ public:
                     }
                 }
                 Reduce::detail::for_each_parallel<0, ReduceTuple, Ps...>(dst, r);
-                if (threadIdx.x == 0) { *hp = dst; }
+                if (threadIdx.x == 0) { *presult = dst; }
             });
+            if (reduce_data.useDeviceResult()) {
+                Gpu::dtoh_memcpy_async(hp, presult, sizeof(ReduceTuple));
+            }
 #endif
             Gpu::streamSynchronize();
         }

@@ -838,7 +838,12 @@ T PrefixSum (N n, FIN const& fin, FOUT const& fout, TYPE, RetSum a_ret_sum = ret
         });
     }
 
-    T* totalsum_p = (a_ret_sum) ? (T*)(The_Pinned_Arena()->alloc(sizeof(T))) : nullptr;
+    bool const use_device_result = !Gpu::Device::canAccessPinnedHostMemory();
+    T* totalsum_h = (a_ret_sum) ? (T*)(The_Pinned_Arena()->alloc(sizeof(T))) : nullptr;
+    T* totalsum_p = totalsum_h;
+    if (use_device_result && a_ret_sum) {
+        totalsum_p = (T*)(The_Arena()->alloc(sizeof(T)));
+    }
 
     amrex::launch_global<nthreads> <<<nblocks, nthreads, sm, stream>>> (
     [=] AMREX_GPU_DEVICE () noexcept
@@ -940,13 +945,18 @@ T PrefixSum (N n, FIN const& fin, FOUT const& fout, TYPE, RetSum a_ret_sum = ret
         Gpu::streamSynchronize();
         AMREX_GPU_ERROR_CHECK();
 
+        if (use_device_result) {
+            Gpu::dtoh_memcpy(totalsum_h, totalsum_p, sizeof(T));
+            The_Arena()->free(totalsum_p);
+        }
+
         The_Arena()->free(tile_state_p);
     } else {
         Gpu::freeAsync(The_Arena(), tile_state_p);
     }
 
-    T ret = (a_ret_sum) ? *totalsum_p : T(0);
-    if (totalsum_p) { The_Pinned_Arena()->free(totalsum_p); }
+    T ret = (a_ret_sum) ? *totalsum_h : T(0);
+    if (totalsum_h) { The_Pinned_Arena()->free(totalsum_h); }
 
     return ret;
 }

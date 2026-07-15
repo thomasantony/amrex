@@ -248,8 +248,15 @@ using Gpu::isinf;
 #define AMREX_GET_DEVICE_FUNC_PTR(FP_t, sym) \
     [] () { \
         auto* amrex_i_hp = (FP_t*) amrex::The_Pinned_Arena()->alloc(sizeof(FP_t)); \
-        amrex::single_task([=] AMREX_GPU_DEVICE () { *amrex_i_hp = sym; }); \
+        bool amrex_i_use_device_result = !amrex::Gpu::Device::canAccessPinnedHostMemory(); \
+        auto* amrex_i_dp = amrex_i_use_device_result \
+            ? (FP_t*) amrex::The_Arena()->alloc(sizeof(FP_t)) : amrex_i_hp; \
+        amrex::single_task([=] AMREX_GPU_DEVICE () { *amrex_i_dp = sym; }); \
         amrex::Gpu::streamSynchronize(); \
+        if (amrex_i_use_device_result) { \
+            amrex::Gpu::dtoh_memcpy(amrex_i_hp, amrex_i_dp, sizeof(FP_t)); \
+            amrex::The_Arena()->free(amrex_i_dp); \
+        } \
         auto amrex_i_r = *amrex_i_hp; \
         amrex::The_Pinned_Arena()->free(amrex_i_hp); \
         return amrex_i_r; \
